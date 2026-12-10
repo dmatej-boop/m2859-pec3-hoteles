@@ -1,0 +1,3824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEC 3 - Análisis visual y storytelling: Cancelaciones hoteleras</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23222222'/><path d='M3 12V8h2v4H3zm4 0V4h2v8H7zm4 0V6h2v6h-2z' fill='%23ffffff'/></svg>" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      color: #222;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+      font-size: 14.5px;
+    }
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+    header.doc-top {
+      border-bottom: 2px solid #222;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .meta-line {
+      font-size: 12.5px;
+      color: #555;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 23px;
+      line-height: 1.25;
+      margin: 0 0 8px;
+      color: #111;
+    }
+    h2 {
+      font-size: 17.5px;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 4px;
+      margin: 26px 0 10px;
+      color: #111;
+    }
+    h3 {
+      font-size: 14.5px;
+      margin: 0 0 4px;
+      color: #111;
+    }
+    p {
+      margin: 0 0 10px;
+    }
+    nav.index-links {
+      font-size: 13px;
+      margin-bottom: 12px;
+      background: #f7f7f7;
+      border: 1px solid #ddd;
+      padding: 8px 12px;
+    }
+    nav.index-links a {
+      color: #0b57d0;
+      text-decoration: none;
+      margin-right: 12px;
+    }
+    nav.index-links a:hover {
+      text-decoration: underline;
+    }
+    .filter-bar {
+      background: #f9fafb;
+      border: 1px solid #ccc;
+      border-left: 4px solid #222;
+      padding: 9px 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+    select, button {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      padding: 4px 8px;
+      border: 1px solid #888;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #eee;
+    }
+    button.active {
+      background: #222;
+      color: #fff;
+      border-color: #222;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #bbb;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background: #f0f0f0;
+      font-weight: bold;
+    }
+    td.num, th.num {
+      text-align: right;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 10px 0;
+    }
+    @media (max-width: 760px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+    .box {
+      border: 1px solid #d4d4d4;
+      padding: 12px;
+      background: #fff;
+    }
+    .sub {
+      font-size: 12.5px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 265px;
+      width: 100%;
+    }
+    .note {
+      background: #f8f9fa;
+      border-left: 3px solid #555;
+      padding: 8px 11px;
+      margin: 10px 0;
+      font-size: 13.5px;
+    }
+    .note.alert {
+      border-left-color: #b91c1c;
+      background: #fef2f2;
+    }
+    .controls-row {
+      margin: 6px 0 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .lookup-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .lookup-form label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 3px;
+      color: #333;
+    }
+    .lookup-form select {
+      width: 100%;
+    }
+    footer {
+      border-top: 1px solid #ccc;
+      margin-top: 28px;
+      padding-top: 10px;
+      font-size: 12px;
+      color: #555;
+    }
+    code {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12.5px;
+      background: #f1f1f1;
+      padding: 1px 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="doc-top">
+    <div class="meta-line">M2.859 · Visualización de datos (PEC 3) · Daniel Maté Jimenez · Datos: António et al. (2019)</div>
+    <h1>Cancelaciones hoteleras en Portugal: por qué el dato global engaña y qué predice el riesgo real</h1>
+    <p>
+      Análisis visual narrativo sobre <strong>117.395 reservas válidas</strong> (2015–2017) de dos hoteles portugueses:
+      un hotel urbano en Lisboa (<em>City Hotel</em>) y un resort vacacional en el Algarve (<em>Resort Hotel</em>).
+      A primera vista parece que los clientes portugueses y las tarifas no reembolsables cancelan casi siempre, pero al desagregar los datos se observa que el 97,2 % de ese efecto proviene de bloqueos administrativos de grupos y agencias.
+    </p>
+  </header>
+
+  <nav class="index-links" aria-label="Índice de secciones">
+    <strong>Ir a:</strong>
+    <a href="#sec1">1. Limpieza y resumen</a>
+    <a href="#sec2">2. Espejismo inicial</a>
+    <a href="#sec3">3. Qué oculta Non Refund</a>
+    <a href="#sec4">4. Antelación y estacionalidad</a>
+    <a href="#sec5">5. Señales reales y consulta</a>
+  </nav>
+
+  <div class="filter-bar">
+    <label for="hotel-select"><strong>Filtrar establecimiento en todo el análisis:</strong></label>
+    <select id="hotel-select">
+      <option value="All">Todos los hoteles (117.395 reservas)</option>
+      <option value="City Hotel">City Hotel · Lisboa (78.089)</option>
+      <option value="Resort Hotel">Resort Hotel · Algarve (39.306)</option>
+    </select>
+  </div>
+
+  <table id="kpi-table" aria-label="Resumen general de métricas"></table>
+
+  <!-- SECCION 1 -->
+  <section id="sec1">
+    <h2>1. Limpieza de datos y perfil de ambos hoteles</h2>
+    <p>
+      Siguiendo el script base <code>hotel_bookings.R</code>, antes de analizar se eliminan <strong>1.995 registros erróneos (1,67 %)</strong> de las 119.390 filas originales: tarifas nulas o negativas (hasta −6,38 €), un valor atípico de 5.400 €/noche, estancias de 0 noches y grupos imposibles (hasta 55 adultos o 10 niños).
+    </p>
+
+    <div class="controls-row">
+      <span>Vista gráfico 1:</span>
+      <button type="button" class="active" data-s1="anomalies">Anomalías descartadas (-1.995)</button>
+      <button type="button" data-s1="segments">Reservas por segmento de mercado</button>
+    </div>
+
+    <div class="two-col">
+      <div class="box">
+        <h3 id="s1-title">Anomalías detectadas antes de limpiar</h3>
+        <div class="sub" id="s1-sub">Incidencias registradas en los 119.390 datos brutos (pueden solaparse)</div>
+        <div class="chart-wrap"><canvas id="c1"></canvas></div>
+      </div>
+      <div class="box">
+        <h3>Comparativa estructural: City Hotel vs Resort Hotel</h3>
+        <div class="sub">Resumen tras depuración (julio 2015 – agosto 2017)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Indicador</th>
+              <th class="num">City (Lisboa)</th>
+              <th class="num">Resort (Algarve)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Reservas válidas</td><td class="num">78.089 (66,5 %)</td><td class="num">39.306 (33,5 %)</td></tr>
+            <tr><td>Tasa de cancelación</td><td class="num"><strong>42,22 %</strong></td><td class="num">28,08 %</td></tr>
+            <tr><td>Tarifa media diaria (ADR)</td><td class="num">106,88 €</td><td class="num">96,77 €</td></tr>
+            <tr><td>ADR mediana</td><td class="num">100,00 €</td><td class="num">76,80 €</td></tr>
+            <tr><td>Antelación media (lead time)</td><td class="num">111,0 días</td><td class="num">93,4 días</td></tr>
+            <tr><td>Estancia media</td><td class="num">3,00 noches</td><td class="num">4,37 noches</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCION 2 -->
+  <section id="sec2">
+    <h2>2. El espejismo inicial: ¿por qué cancela tanto «Non Refund» y Portugal?</h2>
+    <p>
+      Si miramos los totales sin filtrar, las reservas con depósito no reembolsable (<code>Non Refund</code>) tienen un <strong>99,36 % de cancelaciones</strong> y Portugal (<code>PRT</code>) cancela el <strong>58,12 %</strong>, más del doble que los visitantes extranjeros. Marca la casilla inferior para comprobar qué pasa con los países cuando quitamos las reservas <code>Non Refund</code>:
+    </p>
+
+    <div class="controls-row">
+      <label style="cursor:pointer;">
+        <input type="checkbox" id="chk-exclude-nr" />
+        <strong>Excluir reservas Non Refund (mostrar solo No Deposit)</strong>
+      </label>
+    </div>
+
+    <div class="two-col">
+      <div class="box">
+        <h3>Cancelación por tipo de depósito</h3>
+        <div class="sub">El 99,4 % de Non Refund distorsiona los totales</div>
+        <div class="chart-wrap"><canvas id="c2a"></canvas></div>
+      </div>
+      <div class="box">
+        <h3>Top 8 países por volumen: tasa de cancelación</h3>
+        <div class="sub" id="s2b-sub">Mostrando todas las reservas (PRT = 58,1 %)</div>
+        <div class="chart-wrap"><canvas id="c2b"></canvas></div>
+      </div>
+    </div>
+
+    <div class="note alert" id="s2-note">
+      <strong>Qué ocurre al activar el filtro:</strong> al excluir <code>Non Refund</code>, países como Reino Unido, Francia, España o Alemania casi no cambian (apenas 0,1–1,2 puntos), pero <strong>Portugal baja 18 puntos de golpe (de 58,1 % a 40,2 %)</strong>.
+    </div>
+  </section>
+
+  <!-- SECCION 3 -->
+  <section id="sec3">
+    <h2>3. La explicación oculta: el 97,2 % de «Non Refund» son bloqueos de grupos y agencias PRT</h2>
+    <p>
+      Al cruzar las <strong>14.586 reservas Non Refund</strong> por país y canal de venta, vemos que no representan a turistas individuales perdiendo su depósito: <strong>14.175 (97,2 %)</strong> son registros nacionales (<code>PRT</code>) concentrados en <strong>Groups</strong> y <strong>Offline TA/TO</strong> con 6 a 8 meses de antelación. En la operativa del PMS son cupos provisionales sin cobro real que se liberan o reemiten después.
+    </p>
+
+    <div class="two-col">
+      <div class="box">
+        <h3>Desglose de las 14.586 reservas Non Refund</h3>
+        <div class="sub">Volumen por origen y canal de venta</div>
+        <div class="chart-wrap"><canvas id="c3"></canvas></div>
+      </div>
+      <div class="box">
+        <h3>Detalle numérico del subconjunto Non Refund</h3>
+        <div class="sub">Tasa de cancelación y antelación media</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Origen · Segmento</th>
+              <th class="num">Reservas</th>
+              <th class="num">% Canc.</th>
+              <th class="num">Lead medio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>PRT · Groups</td><td class="num">8.795</td><td class="num">99,86 %</td><td class="num">234,4 d</td></tr>
+            <tr><td>PRT · Offline TA/TO</td><td class="num">4.978</td><td class="num">99,98 %</td><td class="num">189,2 d</td></tr>
+            <tr><td>PRT · Corporate</td><td class="num">333</td><td class="num">93,69 %</td><td class="num">69,4 d</td></tr>
+            <tr><td>PRT · Online TA / Direct</td><td class="num">69</td><td class="num">97,10 %</td><td class="num">97,4 d</td></tr>
+            <tr><td>Internacional (todos)</td><td class="num">397</td><td class="num">85,64 %</td><td class="num">176,3 d</td></tr>
+            <tr><td>Sin país</td><td class="num">14</td><td class="num">100,00 %</td><td class="num">193,0 d</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCION 4 -->
+  <section id="sec4">
+    <h2>4. Riesgo real tras limpiar el ruido: antelación y estacionalidad mensual</h2>
+    <p>
+      Si nos quedamos con las <strong>102.647 reservas reales sin depósito</strong> (<code>No Deposit</code>), aparecen las dos dinámicas reales del negocio: cómo escala el riesgo con la antelación en el mercado portugués frente al extranjero, y el contraste estacional entre Lisboa y el Algarve.
+    </p>
+
+    <div class="two-col">
+      <div class="box">
+        <h3>Cancelación según antelación (PRT vs Internacional)</h3>
+        <div class="controls-row">
+          <label for="s4a-dep">Depósito:</label>
+          <select id="s4a-dep">
+            <option value="No Deposit">Solo No Deposit (sin ruido)</option>
+            <option value="All">Todas las reservas</option>
+          </select>
+        </div>
+        <div class="chart-wrap"><canvas id="c4a"></canvas></div>
+        <div class="note" style="margin-top:8px;">
+          <strong>Detalle en &gt;365 días:</strong> en el tramo internacional caen al <strong>0,6 %</strong> (n=942) porque corresponden a cupos confirmados de turoperación alemana y británica (<code>DEU: 443</code>, <code>GBR: 337</code>), frente al <strong>79,9 %</strong> de Portugal.
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Evolución mensual: City Hotel vs Resort Hotel</h3>
+        <div class="controls-row">
+          <label for="s4b-metric">Métrica:</label>
+          <select id="s4b-metric">
+            <option value="adr_mean">Tarifa media diaria ADR (€)</option>
+            <option value="cancel_rate">Tasa de cancelación (%)</option>
+            <option value="n">Volumen de reservas</option>
+          </select>
+        </div>
+        <div class="chart-wrap"><canvas id="c4b"></canvas></div>
+        <div class="note" id="s4b-note" style="margin-top:8px;">
+          <strong>Estacionalidad del Algarve:</strong> el Resort multiplica por <strong>3,8 veces</strong> su tarifa media entre noviembre (49,5 €) y agosto (188,5 €), mientras Lisboa se mantiene más estable (84–123 €).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCION 5 -->
+  <section id="sec5">
+    <h2>5. Señales de compromiso y consulta rápida por perfil</h2>
+    <p>
+      Más allá de la antelación y del origen, dos variables registrables antes de la llegada reducen drásticamente la probabilidad de cancelación: las <strong>peticiones especiales</strong> y ser <strong>huésped repetidor</strong>.
+    </p>
+
+    <div class="two-col">
+      <div class="box">
+        <h3>Peticiones especiales vs Cancelación</h3>
+        <div class="sub">Quien personaliza su estancia cancela menos de la mitad</div>
+        <div class="chart-wrap"><canvas id="c5a"></canvas></div>
+      </div>
+      <div class="box">
+        <h3>Huésped nuevo vs repetidor</h3>
+        <div class="sub">Comparativa sobre el total y solo en No Deposit</div>
+        <div class="chart-wrap"><canvas id="c5b"></canvas></div>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:14px; background:#fafafa;">
+      <h3>Consulta de riesgo histórico (reservas No Deposit)</h3>
+      <div class="sub">Selecciona un perfil real para consultar su tasa histórica observada sobre el conjunto de datos depurado:</div>
+      <div class="lookup-form">
+        <div>
+          <label for="sim-hotel">Hotel</label>
+          <select id="sim-hotel">
+            <option value="City Hotel">City Hotel (Lisboa)</option>
+            <option value="Resort Hotel">Resort Hotel (Algarve)</option>
+          </select>
+        </div>
+        <div>
+          <label for="sim-origin">Origen</label>
+          <select id="sim-origin">
+            <option value="Portugal (PRT)">Portugal (PRT)</option>
+            <option value="Internacional">Internacional</option>
+          </select>
+        </div>
+        <div>
+          <label for="sim-lead">Antelación</label>
+          <select id="sim-lead">
+            <option value="Corto (0-14d)">Corto (0–14 días)</option>
+            <option value="Medio (15-90d)" selected>Medio (15–90 días)</option>
+            <option value="Largo (>90d)">Largo (&gt;90 días)</option>
+          </select>
+        </div>
+        <div>
+          <label for="sim-req">Peticiones especiales</label>
+          <select id="sim-req">
+            <option value="0 peticiones">0 peticiones</option>
+            <option value="1+ peticiones">1 o más peticiones</option>
+          </select>
+        </div>
+      </div>
+      <div class="note" id="sim-output" style="margin-bottom:0;"></div>
+    </div>
+  </section>
+
+  <footer>
+    Fuente: António, N., de Almeida, A., &amp; Nunes, L. (2019). <em>Hotel booking demand datasets</em>. Data in Brief, 22, 41–49. Dataset depurado: n = 117.395 reservas. · Daniel Maté Jimenez (UOC M2.859).
+  </footer>
+
+</div>
+
+<script>
+const HOTEL_DATA = {
+  "meta": {
+    "raw_n": 119390,
+    "clean_n": 117395,
+    "removed_n": 1995,
+    "anomalies": {
+      "adults_ge5": 16,
+      "children_ge5": 1,
+      "babies_ge5": 2,
+      "adr_le0": 1960,
+      "adr_ge1000": 1,
+      "stays_le0": 715,
+      "guests_le0": 180
+    }
+  },
+  "overall": {
+    "All": {
+      "n": 117395,
+      "canceled": 44009,
+      "cancel_rate": 37.49,
+      "adr_mean": 103.5,
+      "adr_median": 95.0,
+      "lead_mean": 105.1,
+      "stays_mean": 3.46
+    },
+    "City Hotel": {
+      "n": 78089,
+      "canceled": 32972,
+      "cancel_rate": 42.22,
+      "adr_mean": 106.88,
+      "adr_median": 100.0,
+      "lead_mean": 111.0,
+      "stays_mean": 3.0
+    },
+    "Resort Hotel": {
+      "n": 39306,
+      "canceled": 11037,
+      "cancel_rate": 28.08,
+      "adr_mean": 96.77,
+      "adr_median": 76.8,
+      "lead_mean": 93.4,
+      "stays_mean": 4.37
+    }
+  },
+  "by_origin": {
+    "All": {
+      "Portugal (PRT)": {
+        "n": 47024,
+        "canceled": 27330,
+        "cancel_rate": 58.12,
+        "adr_mean": 94.98,
+        "adr_median": 85.6,
+        "lead_mean": 118.2,
+        "stays_mean": 2.97
+      },
+      "Internacional": {
+        "n": 69904,
+        "canceled": 16622,
+        "cancel_rate": 23.78,
+        "adr_mean": 109.5,
+        "adr_median": 101.0,
+        "lead_mean": 96.7,
+        "stays_mean": 3.79
+      },
+      "Sin país": {
+        "n": 467,
+        "canceled": 57,
+        "cancel_rate": 12.21,
+        "adr_mean": 63.21,
+        "adr_median": 48.0,
+        "lead_mean": 32.8,
+        "stays_mean": 2.71
+      }
+    },
+    "City Hotel": {
+      "Portugal (PRT)": {
+        "n": 29951,
+        "canceled": 19971,
+        "cancel_rate": 66.68,
+        "adr_mean": 94.87,
+        "adr_median": 90.0,
+        "lead_mean": 140.1,
+        "stays_mean": 2.55
+      },
+      "Internacional": {
+        "n": 48122,
+        "canceled": 12987,
+        "cancel_rate": 26.99,
+        "adr_mean": 114.37,
+        "adr_median": 108.0,
+        "lead_mean": 92.8,
+        "stays_mean": 3.27
+      },
+      "Sin país": {
+        "n": 16,
+        "canceled": 14,
+        "cancel_rate": 87.5,
+        "adr_mean": 67.81,
+        "adr_median": 65.0,
+        "lead_mean": 169.2,
+        "stays_mean": 3.06
+      }
+    },
+    "Resort Hotel": {
+      "Portugal (PRT)": {
+        "n": 17073,
+        "canceled": 7359,
+        "cancel_rate": 43.1,
+        "adr_mean": 95.17,
+        "adr_median": 73.8,
+        "lead_mean": 79.8,
+        "stays_mean": 3.69
+      },
+      "Internacional": {
+        "n": 21782,
+        "canceled": 3635,
+        "cancel_rate": 16.69,
+        "adr_mean": 98.72,
+        "adr_median": 80.0,
+        "lead_mean": 105.5,
+        "stays_mean": 4.94
+      },
+      "Sin país": {
+        "n": 451,
+        "canceled": 43,
+        "cancel_rate": 9.53,
+        "adr_mean": 63.04,
+        "adr_median": 47.0,
+        "lead_mean": 28.0,
+        "stays_mean": 2.7
+      }
+    }
+  },
+  "by_deposit": {
+    "All": {
+      "No Deposit": {
+        "n": 102647,
+        "canceled": 29480,
+        "cancel_rate": 28.72,
+        "adr_mean": 105.51,
+        "adr_median": 96.43,
+        "lead_mean": 89.7,
+        "stays_mean": 3.56
+      },
+      "Non Refund": {
+        "n": 14586,
+        "canceled": 14493,
+        "cancel_rate": 99.36,
+        "adr_mean": 89.6,
+        "adr_median": 86.0,
+        "lead_mean": 212.9,
+        "stays_mean": 2.71
+      },
+      "Refundable": {
+        "n": 162,
+        "canceled": 36,
+        "cancel_rate": 22.22,
+        "adr_mean": 76.21,
+        "adr_median": 66.0,
+        "lead_mean": 152.1,
+        "stays_mean": 3.83
+      }
+    },
+    "City Hotel": {
+      "No Deposit": {
+        "n": 65202,
+        "canceled": 20115,
+        "cancel_rate": 30.85,
+        "adr_mean": 109.67,
+        "adr_median": 103.0,
+        "lead_mean": 90.1,
+        "stays_mean": 3.08
+      },
+      "Non Refund": {
+        "n": 12867,
+        "canceled": 12843,
+        "cancel_rate": 99.81,
+        "adr_mean": 92.72,
+        "adr_median": 90.0,
+        "lead_mean": 216.8,
+        "stays_mean": 2.55
+      },
+      "Refundable": {
+        "n": 20,
+        "canceled": 14,
+        "cancel_rate": 70.0,
+        "adr_mean": 114.98,
+        "adr_median": 100.0,
+        "lead_mean": 113.3,
+        "stays_mean": 4.5
+      }
+    },
+    "Resort Hotel": {
+      "No Deposit": {
+        "n": 37445,
+        "canceled": 9365,
+        "cancel_rate": 25.01,
+        "adr_mean": 98.27,
+        "adr_median": 78.0,
+        "lead_mean": 89.0,
+        "stays_mean": 4.39
+      },
+      "Non Refund": {
+        "n": 1719,
+        "canceled": 1650,
+        "cancel_rate": 95.99,
+        "adr_mean": 66.22,
+        "adr_median": 70.0,
+        "lead_mean": 183.8,
+        "stays_mean": 3.9
+      },
+      "Refundable": {
+        "n": 142,
+        "canceled": 22,
+        "cancel_rate": 15.49,
+        "adr_mean": 70.75,
+        "adr_median": 66.0,
+        "lead_mean": 157.6,
+        "stays_mean": 3.73
+      }
+    }
+  },
+  "non_refund_breakdown": [
+    {
+      "origin": "Portugal (PRT)",
+      "segment": "Corporate",
+      "n": 333,
+      "canceled": 312,
+      "cancel_rate": 93.69,
+      "lead_mean": 69.4
+    },
+    {
+      "origin": "Portugal (PRT)",
+      "segment": "Direct",
+      "n": 17,
+      "canceled": 16,
+      "cancel_rate": 94.12,
+      "lead_mean": 103.7
+    },
+    {
+      "origin": "Portugal (PRT)",
+      "segment": "Groups",
+      "n": 8795,
+      "canceled": 8783,
+      "cancel_rate": 99.86,
+      "lead_mean": 234.4
+    },
+    {
+      "origin": "Portugal (PRT)",
+      "segment": "Offline TA/TO",
+      "n": 4978,
+      "canceled": 4977,
+      "cancel_rate": 99.98,
+      "lead_mean": 189.2
+    },
+    {
+      "origin": "Portugal (PRT)",
+      "segment": "Online TA",
+      "n": 52,
+      "canceled": 51,
+      "cancel_rate": 98.08,
+      "lead_mean": 95.3
+    },
+    {
+      "origin": "Internacional",
+      "segment": "Corporate",
+      "n": 1,
+      "canceled": 0,
+      "cancel_rate": 0.0,
+      "lead_mean": 19.0
+    },
+    {
+      "origin": "Internacional",
+      "segment": "Direct",
+      "n": 2,
+      "canceled": 0,
+      "cancel_rate": 0.0,
+      "lead_mean": 1.0
+    },
+    {
+      "origin": "Internacional",
+      "segment": "Groups",
+      "n": 377,
+      "canceled": 327,
+      "cancel_rate": 86.74,
+      "lead_mean": 181.0
+    },
+    {
+      "origin": "Internacional",
+      "segment": "Offline TA/TO",
+      "n": 13,
+      "canceled": 11,
+      "cancel_rate": 84.62,
+      "lead_mean": 77.5
+    },
+    {
+      "origin": "Internacional",
+      "segment": "Online TA",
+      "n": 4,
+      "canceled": 2,
+      "cancel_rate": 50.0,
+      "lead_mean": 113.8
+    },
+    {
+      "origin": "Sin país",
+      "segment": "Offline TA/TO",
+      "n": 14,
+      "canceled": 14,
+      "cancel_rate": 100.0,
+      "lead_mean": 193.0
+    }
+  ],
+  "lead_time_curves": [
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "0-7d",
+      "n": 18601,
+      "cancel_rate": 9.69
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "8-30d",
+      "n": 18647,
+      "cancel_rate": 28.14
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "31-90d",
+      "n": 29292,
+      "cancel_rate": 37.93
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "91-180d",
+      "n": 26304,
+      "cancel_rate": 44.87
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "181-365d",
+      "n": 21422,
+      "cancel_rate": 55.63
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "All",
+      "bin": ">365d",
+      "n": 3129,
+      "cancel_rate": 67.98
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "0-7d",
+      "n": 9433,
+      "cancel_rate": 13.53
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "8-30d",
+      "n": 6212,
+      "cancel_rate": 40.79
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "31-90d",
+      "n": 9758,
+      "cancel_rate": 61.13
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "91-180d",
+      "n": 9550,
+      "cancel_rate": 72.67
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "181-365d",
+      "n": 9886,
+      "cancel_rate": 85.92
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": ">365d",
+      "n": 2185,
+      "cancel_rate": 97.07
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "0-7d",
+      "n": 8868,
+      "cancel_rate": 5.81
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "8-30d",
+      "n": 12366,
+      "cancel_rate": 21.88
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "31-90d",
+      "n": 19497,
+      "cancel_rate": 26.35
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "91-180d",
+      "n": 16729,
+      "cancel_rate": 29.06
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "181-365d",
+      "n": 11500,
+      "cancel_rate": 29.54
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": ">365d",
+      "n": 944,
+      "cancel_rate": 0.64
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "0-7d",
+      "n": 18474,
+      "cancel_rate": 9.2
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "8-30d",
+      "n": 18125,
+      "cancel_rate": 26.3
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "31-90d",
+      "n": 26879,
+      "cancel_rate": 32.39
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "91-180d",
+      "n": 22125,
+      "cancel_rate": 34.99
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "181-365d",
+      "n": 15783,
+      "cancel_rate": 39.95
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": ">365d",
+      "n": 1261,
+      "cancel_rate": 20.7
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "0-7d",
+      "n": 9318,
+      "cancel_rate": 12.6
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "8-30d",
+      "n": 5733,
+      "cancel_rate": 36.02
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "31-90d",
+      "n": 7390,
+      "cancel_rate": 48.73
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "91-180d",
+      "n": 5572,
+      "cancel_rate": 53.75
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "181-365d",
+      "n": 4469,
+      "cancel_rate": 68.87
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": ">365d",
+      "n": 319,
+      "cancel_rate": 79.94
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "0-7d",
+      "n": 8856,
+      "cancel_rate": 5.79
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "8-30d",
+      "n": 12323,
+      "cancel_rate": 21.86
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "31-90d",
+      "n": 19452,
+      "cancel_rate": 26.2
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "91-180d",
+      "n": 16528,
+      "cancel_rate": 28.71
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "181-365d",
+      "n": 11292,
+      "cancel_rate": 28.46
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": ">365d",
+      "n": 942,
+      "cancel_rate": 0.64
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "0-7d",
+      "n": 121,
+      "cancel_rate": 85.12
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "8-30d",
+      "n": 494,
+      "cancel_rate": 96.56
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "31-90d",
+      "n": 2405,
+      "cancel_rate": 99.79
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "91-180d",
+      "n": 4087,
+      "cancel_rate": 98.9
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "181-365d",
+      "n": 5614,
+      "cancel_rate": 99.86
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": ">365d",
+      "n": 1865,
+      "cancel_rate": 100.0
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "0-7d",
+      "n": 114,
+      "cancel_rate": 89.47
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "8-30d",
+      "n": 476,
+      "cancel_rate": 98.32
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "31-90d",
+      "n": 2366,
+      "cancel_rate": 99.83
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "91-180d",
+      "n": 3940,
+      "cancel_rate": 99.72
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "181-365d",
+      "n": 5414,
+      "cancel_rate": 99.98
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": ">365d",
+      "n": 1865,
+      "cancel_rate": 100.0
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "0-7d",
+      "n": 7,
+      "cancel_rate": 14.29
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "8-30d",
+      "n": 18,
+      "cancel_rate": 50.0
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "31-90d",
+      "n": 39,
+      "cancel_rate": 97.44
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "91-180d",
+      "n": 147,
+      "cancel_rate": 76.87
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "181-365d",
+      "n": 186,
+      "cancel_rate": 96.24
+    },
+    {
+      "hotel": "All",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": ">365d",
+      "n": 0,
+      "cancel_rate": null
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "0-7d",
+      "n": 10012,
+      "cancel_rate": 12.42
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "8-30d",
+      "n": 12389,
+      "cancel_rate": 31.22
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "31-90d",
+      "n": 20649,
+      "cancel_rate": 40.1
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "91-180d",
+      "n": 18157,
+      "cancel_rate": 48.11
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "181-365d",
+      "n": 14190,
+      "cancel_rate": 62.88
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": ">365d",
+      "n": 2692,
+      "cancel_rate": 71.4
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "0-7d",
+      "n": 4310,
+      "cancel_rate": 18.93
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "8-30d",
+      "n": 3548,
+      "cancel_rate": 46.39
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "31-90d",
+      "n": 6386,
+      "cancel_rate": 65.22
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "91-180d",
+      "n": 6351,
+      "cancel_rate": 76.81
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "181-365d",
+      "n": 7390,
+      "cancel_rate": 88.61
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": ">365d",
+      "n": 1966,
+      "cancel_rate": 97.56
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "0-7d",
+      "n": 5700,
+      "cancel_rate": 7.49
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "8-30d",
+      "n": 8841,
+      "cancel_rate": 25.13
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "31-90d",
+      "n": 14263,
+      "cancel_rate": 28.86
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "91-180d",
+      "n": 11806,
+      "cancel_rate": 32.67
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "181-365d",
+      "n": 6786,
+      "cancel_rate": 34.79
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": ">365d",
+      "n": 726,
+      "cancel_rate": 0.55
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "0-7d",
+      "n": 9930,
+      "cancel_rate": 11.77
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "8-30d",
+      "n": 11926,
+      "cancel_rate": 28.58
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "31-90d",
+      "n": 18447,
+      "cancel_rate": 33.0
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "91-180d",
+      "n": 14702,
+      "cancel_rate": 35.95
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "181-365d",
+      "n": 9253,
+      "cancel_rate": 43.12
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": ">365d",
+      "n": 944,
+      "cancel_rate": 18.43
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "0-7d",
+      "n": 4234,
+      "cancel_rate": 17.57
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "8-30d",
+      "n": 3098,
+      "cancel_rate": 38.64
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "31-90d",
+      "n": 4201,
+      "cancel_rate": 47.23
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "91-180d",
+      "n": 2975,
+      "cancel_rate": 50.69
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "181-365d",
+      "n": 2500,
+      "cancel_rate": 66.36
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": ">365d",
+      "n": 218,
+      "cancel_rate": 77.98
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "0-7d",
+      "n": 5694,
+      "cancel_rate": 7.46
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "8-30d",
+      "n": 8828,
+      "cancel_rate": 25.05
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "31-90d",
+      "n": 14246,
+      "cancel_rate": 28.81
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "91-180d",
+      "n": 11727,
+      "cancel_rate": 32.22
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "181-365d",
+      "n": 6753,
+      "cancel_rate": 34.52
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": ">365d",
+      "n": 726,
+      "cancel_rate": 0.55
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "0-7d",
+      "n": 80,
+      "cancel_rate": 91.25
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "8-30d",
+      "n": 460,
+      "cancel_rate": 99.57
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "31-90d",
+      "n": 2196,
+      "cancel_rate": 99.77
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "91-180d",
+      "n": 3449,
+      "cancel_rate": 99.83
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "181-365d",
+      "n": 4934,
+      "cancel_rate": 99.92
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": ">365d",
+      "n": 1748,
+      "cancel_rate": 100.0
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "0-7d",
+      "n": 76,
+      "cancel_rate": 94.74
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "8-30d",
+      "n": 450,
+      "cancel_rate": 99.78
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "31-90d",
+      "n": 2185,
+      "cancel_rate": 99.82
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "91-180d",
+      "n": 3372,
+      "cancel_rate": 99.82
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "181-365d",
+      "n": 4890,
+      "cancel_rate": 99.98
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": ">365d",
+      "n": 1748,
+      "cancel_rate": 100.0
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "0-7d",
+      "n": 4,
+      "cancel_rate": 25.0
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "8-30d",
+      "n": 10,
+      "cancel_rate": 90.0
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "31-90d",
+      "n": 11,
+      "cancel_rate": 90.91
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "91-180d",
+      "n": 77,
+      "cancel_rate": 100.0
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "181-365d",
+      "n": 30,
+      "cancel_rate": 90.0
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": ">365d",
+      "n": 0,
+      "cancel_rate": null
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "0-7d",
+      "n": 8589,
+      "cancel_rate": 6.52
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "8-30d",
+      "n": 6258,
+      "cancel_rate": 22.05
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "31-90d",
+      "n": 8643,
+      "cancel_rate": 32.74
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "91-180d",
+      "n": 8147,
+      "cancel_rate": 37.65
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": "181-365d",
+      "n": 7232,
+      "cancel_rate": 41.41
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "All",
+      "bin": ">365d",
+      "n": 437,
+      "cancel_rate": 46.91
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "0-7d",
+      "n": 5123,
+      "cancel_rate": 8.98
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "8-30d",
+      "n": 2664,
+      "cancel_rate": 33.33
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "31-90d",
+      "n": 3372,
+      "cancel_rate": 53.38
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "91-180d",
+      "n": 3199,
+      "cancel_rate": 64.46
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": "181-365d",
+      "n": 2496,
+      "cancel_rate": 77.96
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Portugal (PRT)",
+      "bin": ">365d",
+      "n": 219,
+      "cancel_rate": 92.69
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "0-7d",
+      "n": 3168,
+      "cancel_rate": 2.78
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "8-30d",
+      "n": 3525,
+      "cancel_rate": 13.73
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "31-90d",
+      "n": 5234,
+      "cancel_rate": 19.51
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "91-180d",
+      "n": 4923,
+      "cancel_rate": 20.39
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": "181-365d",
+      "n": 4714,
+      "cancel_rate": 21.98
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "origin": "Internacional",
+      "bin": ">365d",
+      "n": 218,
+      "cancel_rate": 0.92
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "0-7d",
+      "n": 8544,
+      "cancel_rate": 6.2
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "8-30d",
+      "n": 6199,
+      "cancel_rate": 21.92
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "31-90d",
+      "n": 8432,
+      "cancel_rate": 31.06
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "91-180d",
+      "n": 7423,
+      "cancel_rate": 33.07
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": "181-365d",
+      "n": 6530,
+      "cancel_rate": 35.45
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "All",
+      "bin": ">365d",
+      "n": 317,
+      "cancel_rate": 27.44
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "0-7d",
+      "n": 5084,
+      "cancel_rate": 8.46
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "8-30d",
+      "n": 2635,
+      "cancel_rate": 32.94
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "31-90d",
+      "n": 3189,
+      "cancel_rate": 50.71
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "91-180d",
+      "n": 2597,
+      "cancel_rate": 57.26
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": "181-365d",
+      "n": 1969,
+      "cancel_rate": 72.07
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Portugal (PRT)",
+      "bin": ">365d",
+      "n": 101,
+      "cancel_rate": 84.16
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "0-7d",
+      "n": 3162,
+      "cancel_rate": 2.78
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "8-30d",
+      "n": 3495,
+      "cancel_rate": 13.82
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "31-90d",
+      "n": 5206,
+      "cancel_rate": 19.07
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "91-180d",
+      "n": 4801,
+      "cancel_rate": 20.14
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": "181-365d",
+      "n": 4539,
+      "cancel_rate": 19.45
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "origin": "Internacional",
+      "bin": ">365d",
+      "n": 216,
+      "cancel_rate": 0.93
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "0-7d",
+      "n": 41,
+      "cancel_rate": 73.17
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "8-30d",
+      "n": 34,
+      "cancel_rate": 55.88
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "31-90d",
+      "n": 209,
+      "cancel_rate": 100.0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "91-180d",
+      "n": 638,
+      "cancel_rate": 93.89
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": "181-365d",
+      "n": 680,
+      "cancel_rate": 99.41
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "All",
+      "bin": ">365d",
+      "n": 117,
+      "cancel_rate": 100.0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "0-7d",
+      "n": 38,
+      "cancel_rate": 78.95
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "8-30d",
+      "n": 26,
+      "cancel_rate": 73.08
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "31-90d",
+      "n": 181,
+      "cancel_rate": 100.0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "91-180d",
+      "n": 568,
+      "cancel_rate": 99.12
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": "181-365d",
+      "n": 524,
+      "cancel_rate": 100.0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Portugal (PRT)",
+      "bin": ">365d",
+      "n": 117,
+      "cancel_rate": 100.0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "0-7d",
+      "n": 3,
+      "cancel_rate": 0.0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "8-30d",
+      "n": 8,
+      "cancel_rate": 0.0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "31-90d",
+      "n": 28,
+      "cancel_rate": 100.0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "91-180d",
+      "n": 70,
+      "cancel_rate": 51.43
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": "181-365d",
+      "n": 156,
+      "cancel_rate": 97.44
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "Non Refund",
+      "origin": "Internacional",
+      "bin": ">365d",
+      "n": 0,
+      "cancel_rate": null
+    }
+  ],
+  "seasonality": [
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "Ene",
+      "month_en": "January",
+      "n": 3669,
+      "adr_mean": 84.11,
+      "cancel_rate": 40.23
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "Feb",
+      "month_en": "February",
+      "n": 4873,
+      "adr_mean": 86.68,
+      "cancel_rate": 38.7
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "Mar",
+      "month_en": "March",
+      "n": 6364,
+      "adr_mean": 93.15,
+      "cancel_rate": 37.38
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "Abr",
+      "month_en": "April",
+      "n": 7405,
+      "adr_mean": 112.36,
+      "cancel_rate": 46.59
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "May",
+      "month_en": "May",
+      "n": 8118,
+      "adr_mean": 123.31,
+      "cancel_rate": 44.88
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "Jun",
+      "month_en": "June",
+      "n": 7814,
+      "adr_mean": 120.27,
+      "cancel_rate": 45.06
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "Jul",
+      "month_en": "July",
+      "n": 7976,
+      "adr_mean": 112.27,
+      "cancel_rate": 41.29
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "Ago",
+      "month_en": "August",
+      "n": 8858,
+      "adr_mean": 116.27,
+      "cancel_rate": 40.55
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "Sep",
+      "month_en": "September",
+      "n": 7280,
+      "adr_mean": 111.81,
+      "cancel_rate": 42.58
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "Oct",
+      "month_en": "October",
+      "n": 7466,
+      "adr_mean": 101.82,
+      "cancel_rate": 43.52
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "Nov",
+      "month_en": "November",
+      "n": 4260,
+      "adr_mean": 89.95,
+      "cancel_rate": 38.8
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "month": "Dic",
+      "month_en": "December",
+      "n": 4006,
+      "adr_mean": 91.61,
+      "cancel_rate": 43.19
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "Ene",
+      "month_en": "January",
+      "n": 3084,
+      "adr_mean": 85.84,
+      "cancel_rate": 28.89
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "Feb",
+      "month_en": "February",
+      "n": 4253,
+      "adr_mean": 88.58,
+      "cancel_rate": 29.79
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "Mar",
+      "month_en": "March",
+      "n": 5470,
+      "adr_mean": 94.59,
+      "cancel_rate": 27.24
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "Abr",
+      "month_en": "April",
+      "n": 5979,
+      "adr_mean": 116.29,
+      "cancel_rate": 33.87
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "May",
+      "month_en": "May",
+      "n": 6555,
+      "adr_mean": 126.06,
+      "cancel_rate": 31.84
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "Jun",
+      "month_en": "June",
+      "n": 6108,
+      "adr_mean": 122.65,
+      "cancel_rate": 29.75
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "Jul",
+      "month_en": "July",
+      "n": 7323,
+      "adr_mean": 115.26,
+      "cancel_rate": 36.09
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "Ago",
+      "month_en": "August",
+      "n": 7963,
+      "adr_mean": 121.17,
+      "cancel_rate": 33.93
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "Sep",
+      "month_en": "September",
+      "n": 5649,
+      "adr_mean": 114.79,
+      "cancel_rate": 26.0
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "Oct",
+      "month_en": "October",
+      "n": 5883,
+      "adr_mean": 106.14,
+      "cancel_rate": 28.37
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "Nov",
+      "month_en": "November",
+      "n": 3544,
+      "adr_mean": 90.45,
+      "cancel_rate": 26.5
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "month": "Dic",
+      "month_en": "December",
+      "n": 3391,
+      "adr_mean": 94.06,
+      "cancel_rate": 32.91
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "Ene",
+      "month_en": "January",
+      "n": 2130,
+      "adr_mean": 50.92,
+      "cancel_rate": 14.98
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "Feb",
+      "month_en": "February",
+      "n": 3046,
+      "adr_mean": 56.2,
+      "cancel_rate": 25.94
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "Mar",
+      "month_en": "March",
+      "n": 3272,
+      "adr_mean": 58.65,
+      "cancel_rate": 23.14
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "Abr",
+      "month_en": "April",
+      "n": 3547,
+      "adr_mean": 79.21,
+      "cancel_rate": 29.72
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "May",
+      "month_en": "May",
+      "n": 3490,
+      "adr_mean": 80.32,
+      "cancel_rate": 29.11
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "Jun",
+      "month_en": "June",
+      "n": 3003,
+      "adr_mean": 111.99,
+      "cancel_rate": 33.37
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "Jul",
+      "month_en": "July",
+      "n": 4511,
+      "adr_mean": 157.28,
+      "cancel_rate": 31.68
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "Ago",
+      "month_en": "August",
+      "n": 4849,
+      "adr_mean": 188.52,
+      "cancel_rate": 33.74
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "Sep",
+      "month_en": "September",
+      "n": 3069,
+      "adr_mean": 94.44,
+      "cancel_rate": 32.32
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "Oct",
+      "month_en": "October",
+      "n": 3462,
+      "adr_mean": 63.77,
+      "cancel_rate": 27.73
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "Nov",
+      "month_en": "November",
+      "n": 2375,
+      "adr_mean": 49.53,
+      "cancel_rate": 19.24
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "month": "Dic",
+      "month_en": "December",
+      "n": 2552,
+      "adr_mean": 71.57,
+      "cancel_rate": 24.49
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "Ene",
+      "month_en": "January",
+      "n": 2096,
+      "adr_mean": 50.73,
+      "cancel_rate": 13.93
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "Feb",
+      "month_en": "February",
+      "n": 2836,
+      "adr_mean": 55.93,
+      "cancel_rate": 20.45
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "Mar",
+      "month_en": "March",
+      "n": 3019,
+      "adr_mean": 58.28,
+      "cancel_rate": 19.11
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "Abr",
+      "month_en": "April",
+      "n": 3231,
+      "adr_mean": 79.88,
+      "cancel_rate": 24.36
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "May",
+      "month_en": "May",
+      "n": 3351,
+      "adr_mean": 80.85,
+      "cancel_rate": 27.07
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "Jun",
+      "month_en": "June",
+      "n": 2904,
+      "adr_mean": 112.7,
+      "cancel_rate": 31.1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "Jul",
+      "month_en": "July",
+      "n": 4483,
+      "adr_mean": 157.47,
+      "cancel_rate": 31.3
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "Ago",
+      "month_en": "August",
+      "n": 4829,
+      "adr_mean": 188.56,
+      "cancel_rate": 33.49
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "Sep",
+      "month_en": "September",
+      "n": 2741,
+      "adr_mean": 98.56,
+      "cancel_rate": 24.44
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "Oct",
+      "month_en": "October",
+      "n": 3177,
+      "adr_mean": 64.35,
+      "cancel_rate": 21.84
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "Nov",
+      "month_en": "November",
+      "n": 2323,
+      "adr_mean": 49.84,
+      "cancel_rate": 17.52
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "month": "Dic",
+      "month_en": "December",
+      "n": 2455,
+      "adr_mean": 71.57,
+      "cancel_rate": 21.51
+    }
+  ],
+  "special_requests": [
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "requests": 0,
+      "n": 69122,
+      "cancel_rate": 48.32
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "requests": 1,
+      "n": 32718,
+      "cancel_rate": 22.24
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "requests": 2,
+      "n": 12755,
+      "cancel_rate": 22.34
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "requests": 3,
+      "n": 2436,
+      "cancel_rate": 18.14
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "requests": 4,
+      "n": 324,
+      "cancel_rate": 10.8
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "requests": 5,
+      "n": 40,
+      "cancel_rate": 5.0
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "requests": 0,
+      "n": 54416,
+      "cancel_rate": 34.75
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "requests": 1,
+      "n": 32682,
+      "cancel_rate": 22.18
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "requests": 2,
+      "n": 12750,
+      "cancel_rate": 22.32
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "requests": 3,
+      "n": 2435,
+      "cancel_rate": 18.11
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "requests": 4,
+      "n": 324,
+      "cancel_rate": 10.8
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "requests": 5,
+      "n": 40,
+      "cancel_rate": 5.0
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "requests": 0,
+      "n": 47249,
+      "cancel_rate": 55.57
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "requests": 1,
+      "n": 21082,
+      "cancel_rate": 22.27
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "requests": 2,
+      "n": 8008,
+      "cancel_rate": 21.54
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "requests": 3,
+      "n": 1542,
+      "cancel_rate": 17.9
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "requests": 4,
+      "n": 182,
+      "cancel_rate": 10.99
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "requests": 5,
+      "n": 26,
+      "cancel_rate": 3.85
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "requests": 0,
+      "n": 34390,
+      "cancel_rate": 39.03
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "requests": 1,
+      "n": 21059,
+      "cancel_rate": 22.19
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "requests": 2,
+      "n": 8004,
+      "cancel_rate": 21.53
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "requests": 3,
+      "n": 1541,
+      "cancel_rate": 17.85
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "requests": 4,
+      "n": 182,
+      "cancel_rate": 10.99
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "requests": 5,
+      "n": 26,
+      "cancel_rate": 3.85
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "requests": 0,
+      "n": 21873,
+      "cancel_rate": 32.68
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "requests": 1,
+      "n": 11636,
+      "cancel_rate": 22.2
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "requests": 2,
+      "n": 4747,
+      "cancel_rate": 23.68
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "requests": 3,
+      "n": 894,
+      "cancel_rate": 18.57
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "requests": 4,
+      "n": 142,
+      "cancel_rate": 10.56
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "requests": 5,
+      "n": 14,
+      "cancel_rate": 7.14
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "requests": 0,
+      "n": 20026,
+      "cancel_rate": 27.39
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "requests": 1,
+      "n": 11623,
+      "cancel_rate": 22.15
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "requests": 2,
+      "n": 4746,
+      "cancel_rate": 23.66
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "requests": 3,
+      "n": 894,
+      "cancel_rate": 18.57
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "requests": 4,
+      "n": 142,
+      "cancel_rate": 10.56
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "requests": 5,
+      "n": 14,
+      "cancel_rate": 7.14
+    }
+  ],
+  "repeated_guest": [
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "repeated": 0,
+      "n": 114124,
+      "cancel_rate": 38.1
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "repeated": 1,
+      "n": 3271,
+      "cancel_rate": 16.17
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "repeated": 0,
+      "n": 99444,
+      "cancel_rate": 29.17
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "repeated": 1,
+      "n": 3203,
+      "cancel_rate": 14.64
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "repeated": 0,
+      "n": 76458,
+      "cancel_rate": 42.58
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "repeated": 1,
+      "n": 1631,
+      "cancel_rate": 25.63
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "repeated": 0,
+      "n": 63633,
+      "cancel_rate": 31.05
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "repeated": 1,
+      "n": 1569,
+      "cancel_rate": 22.88
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "repeated": 0,
+      "n": 37666,
+      "cancel_rate": 29.01
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "repeated": 1,
+      "n": 1640,
+      "cancel_rate": 6.77
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "repeated": 0,
+      "n": 35811,
+      "cancel_rate": 25.84
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "repeated": 1,
+      "n": 1634,
+      "cancel_rate": 6.73
+    }
+  ],
+  "top_countries": [
+    {
+      "country": "PRT",
+      "n": 47024,
+      "cancel_rate": 58.12,
+      "cancel_rate_nd": 40.15,
+      "adr": 94.98
+    },
+    {
+      "country": "GBR",
+      "n": 12051,
+      "cancel_rate": 20.34,
+      "cancel_rate_nd": 19.59,
+      "adr": 96.63
+    },
+    {
+      "country": "FRA",
+      "n": 10359,
+      "cancel_rate": 18.65,
+      "cancel_rate_nd": 18.57,
+      "adr": 110.2
+    },
+    {
+      "country": "ESP",
+      "n": 8488,
+      "cancel_rate": 25.64,
+      "cancel_rate_nd": 24.44,
+      "adr": 118.09
+    },
+    {
+      "country": "DEU",
+      "n": 7246,
+      "cancel_rate": 16.81,
+      "cancel_rate_nd": 16.9,
+      "adr": 104.99
+    },
+    {
+      "country": "ITA",
+      "n": 3749,
+      "cancel_rate": 35.53,
+      "cancel_rate_nd": 35.54,
+      "adr": 114.46
+    },
+    {
+      "country": "IRL",
+      "n": 3369,
+      "cancel_rate": 24.7,
+      "cancel_rate_nd": 24.65,
+      "adr": 98.37
+    },
+    {
+      "country": "BEL",
+      "n": 2334,
+      "cancel_rate": 20.22,
+      "cancel_rate_nd": 19.76,
+      "adr": 114.24
+    },
+    {
+      "country": "CHN",
+      "n": 2272,
+      "cancel_rate": 31.51,
+      "cancel_rate_nd": 31.15,
+      "adr": 109.79
+    },
+    {
+      "country": "BRA",
+      "n": 2210,
+      "cancel_rate": 37.51,
+      "cancel_rate_nd": 37.5,
+      "adr": 111.66
+    }
+  ],
+  "market_segments": [
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "segment": "Aviation",
+      "n": 231,
+      "cancel_rate": 22.08,
+      "adr": 102.74
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "segment": "Complementary",
+      "n": 63,
+      "cancel_rate": 7.94,
+      "adr": 34.04
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "segment": "Corporate",
+      "n": 5210,
+      "cancel_rate": 18.94,
+      "adr": 70.47
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "segment": "Direct",
+      "n": 12361,
+      "cancel_rate": 15.4,
+      "adr": 117.7
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "segment": "Groups",
+      "n": 19557,
+      "cancel_rate": 61.73,
+      "adr": 80.51
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "segment": "Offline TA/TO",
+      "n": 23883,
+      "cancel_rate": 34.62,
+      "adr": 88.34
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "segment": "Online TA",
+      "n": 56088,
+      "cancel_rate": 36.94,
+      "adr": 117.99
+    },
+    {
+      "hotel": "All",
+      "deposit": "All",
+      "segment": "Undefined",
+      "n": 2,
+      "cancel_rate": 100.0,
+      "adr": 15.0
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "segment": "Aviation",
+      "n": 231,
+      "cancel_rate": 22.08,
+      "adr": 102.74
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "segment": "Complementary",
+      "n": 63,
+      "cancel_rate": 7.94,
+      "adr": 34.04
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "segment": "Corporate",
+      "n": 4872,
+      "cancel_rate": 13.83,
+      "adr": 69.18
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "segment": "Direct",
+      "n": 12336,
+      "cancel_rate": 15.28,
+      "adr": 117.75
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "segment": "Groups",
+      "n": 10255,
+      "cancel_rate": 28.77,
+      "adr": 77.15
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "segment": "Offline TA/TO",
+      "n": 18874,
+      "cancel_rate": 17.3,
+      "adr": 85.55
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "segment": "Online TA",
+      "n": 56014,
+      "cancel_rate": 36.86,
+      "adr": 118.0
+    },
+    {
+      "hotel": "All",
+      "deposit": "No Deposit",
+      "segment": "Undefined",
+      "n": 2,
+      "cancel_rate": 100.0,
+      "adr": 15.0
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "segment": "Aviation",
+      "n": 231,
+      "cancel_rate": 22.08,
+      "adr": 102.74
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "segment": "Complementary",
+      "n": 34,
+      "cancel_rate": 8.82,
+      "adr": 41.45
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "segment": "Corporate",
+      "n": 2953,
+      "cancel_rate": 21.61,
+      "adr": 84.01
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "segment": "Direct",
+      "n": 5978,
+      "cancel_rate": 17.51,
+      "adr": 121.72
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "segment": "Groups",
+      "n": 13830,
+      "cancel_rate": 69.48,
+      "adr": 85.81
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "segment": "Offline TA/TO",
+      "n": 16508,
+      "cancel_rate": 43.28,
+      "adr": 94.02
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "segment": "Online TA",
+      "n": 38553,
+      "cancel_rate": 37.55,
+      "adr": 119.49
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "All",
+      "segment": "Undefined",
+      "n": 2,
+      "cancel_rate": 100.0,
+      "adr": 15.0
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "segment": "Aviation",
+      "n": 231,
+      "cancel_rate": 22.08,
+      "adr": 102.74
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "segment": "Complementary",
+      "n": 34,
+      "cancel_rate": 8.82,
+      "adr": 41.45
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "segment": "Corporate",
+      "n": 2640,
+      "cancel_rate": 12.99,
+      "adr": 83.23
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "segment": "Direct",
+      "n": 5959,
+      "cancel_rate": 17.28,
+      "adr": 121.78
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "segment": "Groups",
+      "n": 6169,
+      "cancel_rate": 31.66,
+      "adr": 83.03
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "segment": "Offline TA/TO",
+      "n": 11652,
+      "cancel_rate": 19.67,
+      "adr": 91.5
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "segment": "Online TA",
+      "n": 38515,
+      "cancel_rate": 37.49,
+      "adr": 119.49
+    },
+    {
+      "hotel": "City Hotel",
+      "deposit": "No Deposit",
+      "segment": "Undefined",
+      "n": 2,
+      "cancel_rate": 100.0,
+      "adr": 15.0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "segment": "Complementary",
+      "n": 29,
+      "cancel_rate": 6.9,
+      "adr": 25.35
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "segment": "Corporate",
+      "n": 2257,
+      "cancel_rate": 15.46,
+      "adr": 52.75
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "segment": "Direct",
+      "n": 6383,
+      "cancel_rate": 13.41,
+      "adr": 113.94
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "segment": "Groups",
+      "n": 5727,
+      "cancel_rate": 43.02,
+      "adr": 67.71
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "segment": "Offline TA/TO",
+      "n": 7375,
+      "cancel_rate": 15.24,
+      "adr": 75.63
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "All",
+      "segment": "Online TA",
+      "n": 17535,
+      "cancel_rate": 35.6,
+      "adr": 114.69
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "segment": "Complementary",
+      "n": 29,
+      "cancel_rate": 6.9,
+      "adr": 25.35
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "segment": "Corporate",
+      "n": 2232,
+      "cancel_rate": 14.83,
+      "adr": 52.56
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "segment": "Direct",
+      "n": 6377,
+      "cancel_rate": 13.41,
+      "adr": 113.98
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "segment": "Groups",
+      "n": 4086,
+      "cancel_rate": 24.4,
+      "adr": 68.26
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "segment": "Offline TA/TO",
+      "n": 7222,
+      "cancel_rate": 13.47,
+      "adr": 75.94
+    },
+    {
+      "hotel": "Resort Hotel",
+      "deposit": "No Deposit",
+      "segment": "Online TA",
+      "n": 17499,
+      "cancel_rate": 35.47,
+      "adr": 114.72
+    }
+  ],
+  "risk_cube": [
+    {
+      "hotel": "City Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Corto (0-14d)",
+      "requests": "0 peticiones",
+      "n": 3410,
+      "cancel_rate": 24.0,
+      "adr_mean": 98.0
+    },
+    {
+      "hotel": "City Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Corto (0-14d)",
+      "requests": "1+ peticiones",
+      "n": 2093,
+      "cancel_rate": 15.4,
+      "adr_mean": 108.8
+    },
+    {
+      "hotel": "City Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Medio (15-90d)",
+      "requests": "0 peticiones",
+      "n": 3980,
+      "cancel_rate": 51.1,
+      "adr_mean": 93.8
+    },
+    {
+      "hotel": "City Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Medio (15-90d)",
+      "requests": "1+ peticiones",
+      "n": 2050,
+      "cancel_rate": 36.6,
+      "adr_mean": 108.6
+    },
+    {
+      "hotel": "City Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Largo (>90d)",
+      "requests": "0 peticiones",
+      "n": 4283,
+      "cancel_rate": 64.3,
+      "adr_mean": 83.5
+    },
+    {
+      "hotel": "City Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Largo (>90d)",
+      "requests": "1+ peticiones",
+      "n": 1410,
+      "cancel_rate": 41.2,
+      "adr_mean": 103.6
+    },
+    {
+      "hotel": "City Hotel",
+      "origin": "Internacional",
+      "lead": "Corto (0-14d)",
+      "requests": "0 peticiones",
+      "n": 4530,
+      "cancel_rate": 15.5,
+      "adr_mean": 109.4
+    },
+    {
+      "hotel": "City Hotel",
+      "origin": "Internacional",
+      "lead": "Corto (0-14d)",
+      "requests": "1+ peticiones",
+      "n": 4334,
+      "cancel_rate": 9.5,
+      "adr_mean": 125.3
+    },
+    {
+      "hotel": "City Hotel",
+      "origin": "Internacional",
+      "lead": "Medio (15-90d)",
+      "requests": "0 peticiones",
+      "n": 9291,
+      "cancel_rate": 36.7,
+      "adr_mean": 110.3
+    },
+    {
+      "hotel": "City Hotel",
+      "origin": "Internacional",
+      "lead": "Medio (15-90d)",
+      "requests": "1+ peticiones",
+      "n": 10613,
+      "cancel_rate": 20.9,
+      "adr_mean": 118.9
+    },
+    {
+      "hotel": "City Hotel",
+      "origin": "Internacional",
+      "lead": "Largo (>90d)",
+      "requests": "0 peticiones",
+      "n": 8895,
+      "cancel_rate": 41.6,
+      "adr_mean": 110.7
+    },
+    {
+      "hotel": "City Hotel",
+      "origin": "Internacional",
+      "lead": "Largo (>90d)",
+      "requests": "1+ peticiones",
+      "n": 10311,
+      "cancel_rate": 23.4,
+      "adr_mean": 114.4
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Corto (0-14d)",
+      "requests": "0 peticiones",
+      "n": 4015,
+      "cancel_rate": 13.5,
+      "adr_mean": 69.1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Corto (0-14d)",
+      "requests": "1+ peticiones",
+      "n": 2214,
+      "cancel_rate": 8.5,
+      "adr_mean": 86.9
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Medio (15-90d)",
+      "requests": "0 peticiones",
+      "n": 2556,
+      "cancel_rate": 51.6,
+      "adr_mean": 99.7
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Medio (15-90d)",
+      "requests": "1+ peticiones",
+      "n": 2123,
+      "cancel_rate": 40.8,
+      "adr_mean": 120.8
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Largo (>90d)",
+      "requests": "0 peticiones",
+      "n": 2356,
+      "cancel_rate": 72.2,
+      "adr_mean": 106.5
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Portugal (PRT)",
+      "lead": "Largo (>90d)",
+      "requests": "1+ peticiones",
+      "n": 2311,
+      "cancel_rate": 55.8,
+      "adr_mean": 126.5
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Internacional",
+      "lead": "Corto (0-14d)",
+      "requests": "0 peticiones",
+      "n": 2204,
+      "cancel_rate": 4.4,
+      "adr_mean": 87.7
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Internacional",
+      "lead": "Corto (0-14d)",
+      "requests": "1+ peticiones",
+      "n": 2123,
+      "cancel_rate": 3.5,
+      "adr_mean": 102.2
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Internacional",
+      "lead": "Medio (15-90d)",
+      "requests": "0 peticiones",
+      "n": 3537,
+      "cancel_rate": 21.6,
+      "adr_mean": 96.1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Internacional",
+      "lead": "Medio (15-90d)",
+      "requests": "1+ peticiones",
+      "n": 3999,
+      "cancel_rate": 15.7,
+      "adr_mean": 111.6
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Internacional",
+      "lead": "Largo (>90d)",
+      "requests": "0 peticiones",
+      "n": 5066,
+      "cancel_rate": 20.4,
+      "adr_mean": 89.7
+    },
+    {
+      "hotel": "Resort Hotel",
+      "origin": "Internacional",
+      "lead": "Largo (>90d)",
+      "requests": "1+ peticiones",
+      "n": 4490,
+      "cancel_rate": 18.2,
+      "adr_mean": 106.1
+    }
+  ]
+};
+
+let state = {
+  hotel: 'All',
+  s1Mode: 'anomalies',
+  excludeNR: false,
+  s4Dep: 'No Deposit',
+  s4Metric: 'adr_mean'
+};
+
+let charts = {};
+
+function fmtNum(v) { return Number(v).toLocaleString('es-ES'); }
+function fmtPct(v) { return Number(v).toFixed(1).replace('.', ',') + ' %'; }
+function fmtEur(v) { return Number(v).toFixed(1).replace('.', ',') + ' €'; }
+
+function renderKpiTable() {
+  const k = HOTEL_DATA.overall[state.hotel];
+  const nd = HOTEL_DATA.by_deposit[state.hotel]['No Deposit'];
+  const lbl = state.hotel === 'All' ? 'Todos los hoteles' : state.hotel;
+  document.getElementById('kpi-table').innerHTML = `
+    <thead>
+      <tr>
+        <th>Selección actual</th>
+        <th class="num">Reservas válidas</th>
+        <th class="num">Cancelación total</th>
+        <th class="num">Cancelación No Deposit</th>
+        <th class="num">ADR medio (mediana)</th>
+        <th class="num">Antelación / Estancia</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>${lbl}</strong></td>
+        <td class="num">${fmtNum(k.n)}</td>
+        <td class="num" style="color:#b91c1c;"><strong>${fmtPct(k.cancel_rate)}</strong></td>
+        <td class="num" style="color:#1d4ed8;"><strong>${fmtPct(nd.cancel_rate)}</strong></td>
+        <td class="num">${fmtEur(k.adr_mean)} (${fmtEur(k.adr_median)})</td>
+        <td class="num">${k.lead_mean.toFixed(0)} d / ${k.stays_mean.toFixed(2).replace('.', ',')} noches</td>
+      </tr>
+    </tbody>
+  `;
+}
+
+function renderS1() {
+  if (charts.c1) charts.c1.destroy();
+  const ctx = document.getElementById('c1');
+  if (state.s1Mode === 'anomalies') {
+    document.getElementById('s1-title').textContent = 'Anomalías detectadas antes de limpiar';
+    document.getElementById('s1-sub').textContent = 'Incidencias registradas en los 119.390 datos brutos (1.995 filas eliminadas en total)';
+    const a = HOTEL_DATA.meta.anomalies;
+    const labels = ['ADR <= 0 EUR', 'Estancia = 0', 'Huéspedes = 0', 'Adultos >= 5', 'Niños/bebés >= 5', 'ADR >= 1000 EUR'];
+    const vals = [a.adr_le0, a.stays_le0, a.guests_le0, a.adults_ge5, a.children_ge5 + a.babies_ge5, a.adr_ge1000];
+    charts.c1 = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{ label: 'Registros', data: vals, backgroundColor: '#64748b' }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+      }
+    });
+  } else {
+    const hLbl = state.hotel === 'All' ? 'Todos' : state.hotel;
+    document.getElementById('s1-title').textContent = 'Reservas por segmento (' + hLbl + ')';
+    document.getElementById('s1-sub').textContent = 'Volumen por canal de comercialización tras depuración';
+    const rows = HOTEL_DATA.market_segments
+      .filter(r => r.hotel === state.hotel && r.deposit === 'All')
+      .sort((a, b) => b.n - a.n);
+    charts.c1 = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.segment),
+        datasets: [{
+          label: 'Reservas',
+          data: rows.map(r => r.n),
+          backgroundColor: rows.map(r => r.cancel_rate > 45 ? '#b91c1c' : '#1d4ed8')
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: c => fmtNum(rows[c.dataIndex].n) + ' reservas (' + fmtPct(rows[c.dataIndex].cancel_rate) + ' canc.)'
+            }
+          }
+        }
+      }
+    });
+  }
+}
+
+function renderS2() {
+  if (charts.c2a) charts.c2a.destroy();
+  if (charts.c2b) charts.c2b.destroy();
+
+  const depObj = HOTEL_DATA.by_deposit[state.hotel];
+  const keys = ['No Deposit', 'Refundable', 'Non Refund'];
+  charts.c2a = new Chart(document.getElementById('c2a'), {
+    type: 'bar',
+    data: {
+      labels: ['No Deposit', 'Refundable', 'Non Refund'],
+      datasets: [{
+        label: '% Cancelación',
+        data: keys.map(k => depObj[k].cancel_rate),
+        backgroundColor: ['#64748b', '#94a3b8', '#b91c1c']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { min: 0, max: 105, ticks: { callback: v => v + '%' } } }
+    }
+  });
+
+  const cs = HOTEL_DATA.top_countries.slice(0, 8);
+  const onlyND = state.excludeNR;
+  document.getElementById('s2b-sub').textContent = onlyND
+    ? 'Mostrando solo reservas No Deposit (PRT baja a 40,2 %)'
+    : 'Mostrando todas las reservas (PRT = 58,1 %)';
+
+  charts.c2b = new Chart(document.getElementById('c2b'), {
+    type: 'bar',
+    data: {
+      labels: cs.map(c => c.country),
+      datasets: [{
+        label: '% Cancelación',
+        data: cs.map(c => onlyND ? c.cancel_rate_nd : c.cancel_rate),
+        backgroundColor: cs.map(c => c.country === 'PRT' ? (onlyND ? '#1d4ed8' : '#b91c1c') : '#94a3b8')
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { min: 0, max: 65, ticks: { callback: v => v + '%' } } }
+    }
+  });
+}
+
+function renderS3() {
+  if (charts.c3) charts.c3.destroy();
+  const prtG = HOTEL_DATA.non_refund_breakdown.find(r => r.origin === 'Portugal (PRT)' && r.segment === 'Groups');
+  const prtOff = HOTEL_DATA.non_refund_breakdown.find(r => r.origin === 'Portugal (PRT)' && r.segment === 'Offline TA/TO');
+  const prtOth = HOTEL_DATA.non_refund_breakdown.filter(r => r.origin === 'Portugal (PRT)' && r.segment !== 'Groups' && r.segment !== 'Offline TA/TO');
+  const intl = HOTEL_DATA.non_refund_breakdown.filter(r => r.origin !== 'Portugal (PRT)');
+  const sumN = arr => arr.reduce((s, x) => s + x.n, 0);
+
+  charts.c3 = new Chart(document.getElementById('c3'), {
+    type: 'bar',
+    data: {
+      labels: ['PRT · Groups', 'PRT · Offline TA/TO', 'PRT · Otros', 'Internacional / Sin país'],
+      datasets: [{
+        label: 'Reservas Non Refund',
+        data: [prtG.n, prtOff.n, sumN(prtOth), sumN(intl)],
+        backgroundColor: ['#b91c1c', '#dc2626', '#f87171', '#64748b']
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+function renderS4() {
+  if (charts.c4a) charts.c4a.destroy();
+  if (charts.c4b) charts.c4b.destroy();
+
+  const bins = ['0-7d', '8-30d', '31-90d', '91-180d', '181-365d', '>365d'];
+  const curve = orig => bins.map(b => {
+    const r = HOTEL_DATA.lead_time_curves.find(x => x.hotel === state.hotel && x.deposit === state.s4Dep && x.origin === orig && x.bin === b);
+    return r ? r.cancel_rate : null;
+  });
+
+  charts.c4a = new Chart(document.getElementById('c4a'), {
+    type: 'line',
+    data: {
+      labels: bins,
+      datasets: [
+        { label: 'Portugal (PRT)', data: curve('Portugal (PRT)'), borderColor: '#b91c1c', backgroundColor: '#b91c1c', tension: 0.1 },
+        { label: 'Internacional', data: curve('Internacional'), borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', tension: 0.1 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } }
+    }
+  });
+
+  const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  const m = state.s4Metric;
+  const seas = h => months.map(mo => {
+    const r = HOTEL_DATA.seasonality.find(x => x.hotel === h && x.deposit === state.s4Dep && x.month === mo);
+    return r ? r[m] : null;
+  });
+
+  const n4 = document.getElementById('s4b-note');
+  if (m === 'adr_mean') {
+    n4.innerHTML = '<strong>Estacionalidad del Algarve:</strong> el Resort multiplica por <strong>3,8 veces</strong> su tarifa media entre noviembre (49,5 €) y agosto (188,5 €), mientras Lisboa se mantiene estable (84–123 €).';
+  } else if (m === 'cancel_rate') {
+    n4.innerHTML = '<strong>Cancelación mensual:</strong> City Hotel mantiene niveles más altos todo el año; Resort repunta en los meses de mayor ocupación estival.';
+  } else {
+    n4.innerHTML = '<strong>Volumen mensual:</strong> primavera y septiembre-octubre concentran el mayor número de entradas urbanas en Lisboa.';
+  }
+
+  charts.c4b = new Chart(document.getElementById('c4b'), {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'City Hotel (Lisboa)', data: seas('City Hotel'), borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', tension: 0.15 },
+        { label: 'Resort Hotel (Algarve)', data: seas('Resort Hotel'), borderColor: '#d97706', backgroundColor: '#d97706', tension: 0.15 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          ticks: {
+            callback: v => m === 'adr_mean' ? v + ' €' : (m === 'cancel_rate' ? v + '%' : fmtNum(v))
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderS5() {
+  if (charts.c5a) charts.c5a.destroy();
+  if (charts.c5b) charts.c5b.destroy();
+
+  const sr = HOTEL_DATA.special_requests.filter(r => r.hotel === state.hotel && r.deposit === 'All' && r.cancel_rate !== null);
+  charts.c5a = new Chart(document.getElementById('c5a'), {
+    type: 'bar',
+    data: {
+      labels: sr.map(r => r.requests + (r.requests === 1 ? ' petición' : ' peticiones')),
+      datasets: [{
+        label: '% Cancelación',
+        data: sr.map(r => r.cancel_rate),
+        backgroundColor: sr.map(r => r.requests === 0 ? '#b91c1c' : '#0f766e')
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { min: 0, max: 60, ticks: { callback: v => v + '%' } } }
+    }
+  });
+
+  const repAll = HOTEL_DATA.repeated_guest.filter(r => r.hotel === state.hotel && r.deposit === 'All');
+  const repND = HOTEL_DATA.repeated_guest.filter(r => r.hotel === state.hotel && r.deposit === 'No Deposit');
+  charts.c5b = new Chart(document.getElementById('c5b'), {
+    type: 'bar',
+    data: {
+      labels: ['Huésped nuevo', 'Huésped repetidor'],
+      datasets: [
+        { label: 'Todas las reservas', data: [0, 1].map(i => repAll.find(r => r.repeated === i).cancel_rate), backgroundColor: '#94a3b8' },
+        { label: 'Solo No Deposit', data: [0, 1].map(i => repND.find(r => r.repeated === i).cancel_rate), backgroundColor: '#0f766e' }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { min: 0, max: 55, ticks: { callback: v => v + '%' } } }
+    }
+  });
+}
+
+function updateLookup() {
+  const h = document.getElementById('sim-hotel').value;
+  const o = document.getElementById('sim-origin').value;
+  const l = document.getElementById('sim-lead').value;
+  const r = document.getElementById('sim-req').value;
+  const item = HOTEL_DATA.risk_cube.find(x => x.hotel === h && x.origin === o && x.lead === l && x.requests === r);
+  if (!item) return;
+
+  let accion = 'Riesgo bajo: estancia estable, evitar sobreventa agresiva.';
+  if (item.cancel_rate >= 40) {
+    accion = 'Riesgo elevado: valorar depósito escalonado o reconfirmación obligatoria 14 días antes.';
+  } else if (item.cancel_rate >= 20) {
+    accion = 'Riesgo moderado: enviar recordatorio pre-estancia incentivando peticiones especiales y cubrir con overbooking suave.';
+  }
+
+  document.getElementById('sim-output').innerHTML =
+    `<strong>Resultado histórico (<code>No Deposit</code>):</strong> tasa observada de cancelación del <strong>${fmtPct(item.cancel_rate)}</strong> ` +
+    `(base: <strong>${fmtNum(item.n)}</strong> reservas similares; ADR medio: <strong>${fmtEur(item.adr_mean)}</strong>).<br/>` +
+    `<strong>Criterio operativo:</strong> ${accion}`;
+}
+
+function renderAll() {
+  renderKpiTable();
+  renderS1();
+  renderS2();
+  renderS3();
+  renderS4();
+  renderS5();
+}
+
+document.getElementById('hotel-select').addEventListener('change', e => {
+  state.hotel = e.target.value;
+  renderAll();
+});
+
+document.querySelectorAll('[data-s1]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-s1]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.s1Mode = btn.dataset.s1;
+    renderS1();
+  });
+});
+
+document.getElementById('chk-exclude-nr').addEventListener('change', e => {
+  state.excludeNR = e.target.checked;
+  renderS2();
+});
+
+document.getElementById('s4a-dep').addEventListener('change', e => {
+  state.s4Dep = e.target.value;
+  renderS4();
+});
+
+document.getElementById('s4b-metric').addEventListener('change', e => {
+  state.s4Metric = e.target.value;
+  renderS4();
+});
+
+['sim-hotel', 'sim-origin', 'sim-lead', 'sim-req'].forEach(id => {
+  document.getElementById(id).addEventListener('change', updateLookup);
+});
+
+renderAll();
+updateLookup();
+</script>
+</body>
+</html>
